@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北海道クイズ - 中上級日本語会話クラス</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+    <div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100">
+        <!-- ヘッダー -->
+        <header class="bg-white shadow-lg">
+            <div class="container mx-auto px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-3xl font-bold text-blue-900">
+                        <ruby>北海道<rt>ほっかいどう</rt></ruby>クイズ
+                    </h1>
+                    <div class="text-sm text-gray-600">
+                        <ruby>中上級<rt>ちゅうじょうきゅう</rt></ruby>
+                        <ruby>日本語<rt>にほんご</rt></ruby>
+                        <ruby>会話<rt>かいわ</rt></ruby>クラス
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- メインコンテンツ -->
+        <main class="container mx-auto px-6 py-8">
+            <!-- スタート画面 -->
+            <div id="startScreen" class="text-center">
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+                        <img id="hokkaidoImage" class="w-full h-64 object-cover rounded-lg mb-6" alt="北海道の風景">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">
+                            <ruby>北海道<rt>ほっかいどう</rt></ruby>について
+                            <ruby>学<rt>まな</rt></ruby>ぼう！
+                        </h2>
+                        <p class="text-gray-600 mb-6">
+                            <ruby>地理<rt>ちり</rt></ruby>、<ruby>文化<rt>ぶんか</rt></ruby>、<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>についての
+                            <ruby>全<rt>ぜん</rt></ruby>20<ruby>問<rt>もん</rt></ruby>のクイズです。
+                        </p>
+                        <div class="bg-blue-50 rounded-lg p-4 mb-6">
+                            <h3 class="text-lg font-semibold text-blue-800 mb-2">
+                                クイズの<ruby>内容<rt>ないよう</rt></ruby>
+                            </h3>
+                            <ul class="text-left text-gray-700 space-y-2">
+                                <li>📍 <ruby>地理<rt>ちり</rt></ruby>・<ruby>観光地<rt>かんこうち</rt></ruby>（10<ruby>問<rt>もん</rt></ruby>）</li>
+                                <li>🍜 <ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>・<ruby>文化<rt>ぶんか</rt></ruby>（8<ruby>問<rt>もん</rt></ruby>）</li>
+                                <li>💭 <ruby>会話<rt>かいわ</rt></ruby>・<ruby>意見<rt>いけん</rt></ruby>（2<ruby>問<rt>もん</rt></ruby>）</li>
+                            </ul>
+                        </div>
+                        <button id="startButton" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition duration-300 transform hover:scale-105">
+                            クイズを<ruby>始<rt>はじ</rt></ruby>める
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- クイズ画面 -->
+            <div id="quizScreen" class="hidden">
+                <div class="max-w-4xl mx-auto">
+                    <!-- プログレスバー -->
+                    <div class="bg-white rounded-lg shadow-lg p-4 mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm font-medium text-gray-700">
+                                <ruby>問題<rt>もんだい</rt></ruby> <span id="currentQuestion">1</span> / 20
+                            </span>
+                            <span class="text-sm font-medium text-gray-700">
+                                <ruby>正解<rt>せいかい</rt></ruby>: <span id="scoreDisplay">0</span>
+                            </span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div id="progressBar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 5%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 質問カード -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <img id="questionImage" class="w-full h-48 object-cover rounded-lg mb-4 hidden" alt="クイズ関連画像">
+                        <h3 id="questionText" class="text-xl font-semibold text-gray-800 mb-6"></h3>
+                        <div id="answerOptions" class="space-y-3">
+                            <!-- 選択肢がここに動的に追加されます -->
+                        </div>
+                    </div>
+
+                    <!-- 解説エリア -->
+                    <div id="explanationArea" class="bg-green-50 border border-green-200 rounded-lg p-6 mb-6 hidden">
+                        <h4 class="text-lg font-semibold text-green-800 mb-2">
+                            <ruby>解説<rt>かいせつ</rt></ruby>
+                        </h4>
+                        <p id="explanationText" class="text-gray-700"></p>
+                    </div>
+
+                    <!-- 次の問題ボタン -->
+                    <div class="text-center">
+                        <button id="nextButton" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 hidden">
+                            <ruby>次<rt>つぎ</rt></ruby>の<ruby>問題<rt>もんだい</rt></ruby>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 結果画面 -->
+            <div id="resultScreen" class="hidden text-center">
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-white rounded-lg shadow-lg p-8">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-6">
+                            クイズ<ruby>完了<rt>かんりょう</rt></ruby>！
+                        </h2>
+                        <div class="text-6xl mb-4" id="resultEmoji">🎉</div>
+                        <p class="text-2xl font-semibold text-blue-600 mb-4">
+                            <ruby>正解<rt>せいかい</rt></ruby>: <span id="finalScore">0</span> / 20
+                        </p>
+                        <div id="resultMessage" class="text-lg text-gray-700 mb-6"></div>
+                        <button id="restartButton" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">
+                            もう<ruby>一度<rt>いちど</rt></ruby>チャレンジ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script defer src="./js/quiz-data.js"></script>
+    <script defer src="./js/main.js"></script>
+</body>
+</html>

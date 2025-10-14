@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北海道クイズ - 中上級日本語会話クラス</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* 北海道クイズサイト用カスタムCSS */
+        * { box-sizing: border-box; }
+        body { font-family: 'Noto Sans JP', sans-serif; margin: 0; padding: 0; line-height: 1.6; }
+        ruby { ruby-align: center; }
+        rt { font-size: 0.6em; color: #666; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes bounce { 0%, 20%, 53%, 80%, 100% { transform: translate3d(0, 0, 0); } 40%, 43% { transform: translate3d(0, -10px, 0); } 70% { transform: translate3d(0, -5px, 0); } 90% { transform: translate3d(0, -2px, 0); } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        
+        .fade-in { animation: fadeIn 0.6s ease-out; }
+        button { transition: all 0.3s ease; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4); }
+        button:active { transform: translateY(0); }
+        
+        .answer-option { display: block; width: 100%; text-align: left; padding: 12px 16px; margin: 8px 0; border: 2px solid #e5e7eb; border-radius: 8px; background-color: #ffffff; cursor: pointer; transition: all 0.3s ease; font-size: 16px; font-weight: 500; }
+        .answer-option:hover { border-color: #3b82f6; background-color: #eff6ff; transform: translateX(4px); }
+        .answer-option.selected { border-color: #3b82f6; background-color: #dbeafe; color: #1e40af; }
+        .answer-option.correct { border-color: #10b981; background-color: #d1fae5; color: #047857; animation: pulse 0.6s ease-in-out; }
+        .answer-option.incorrect { border-color: #ef4444; background-color: #fee2e2; color: #dc2626; }
+        .answer-option.disabled { cursor: not-allowed; opacity: 0.6; }
+        
+        .question-image { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); margin-bottom: 16px; }
+        #progressBar { transition: width 0.5s ease-in-out; }
+        #resultEmoji { animation: bounce 1s ease-in-out; }
+        .score-animation { animation: pulse 0.5s ease-in-out; }
+        
+        @media (max-width: 768px) { .container { padding-left: 16px; padding-right: 16px; } h1 { font-size: 1.5rem; } .answer-option { font-size: 14px; padding: 10px 12px; } }
+        @media (max-width: 480px) { h1 { font-size: 1.25rem; } .answer-option { font-size: 13px; padding: 8px 10px; } button { font-size: 14px; padding: 8px 16px; } }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100">
+        <!-- ヘッダー -->
+        <header class="bg-white shadow-lg">
+            <div class="container mx-auto px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-3xl font-bold text-blue-900">
+                        <ruby>北海道<rt>ほっかいどう</rt></ruby>クイズ
+                    </h1>
+                    <div class="text-sm text-gray-600">
+                        <ruby>中上級<rt>ちゅうじょうきゅう</rt></ruby>
+                        <ruby>日本語<rt>にほんご</rt></ruby>
+                        <ruby>会話<rt>かいわ</rt></ruby>クラス
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- メインコンテンツ -->
+        <main class="container mx-auto px-6 py-8">
+            <!-- スタート画面 -->
+            <div id="startScreen" class="text-center">
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+                        <img id="hokkaidoImage" class="w-full h-64 object-cover rounded-lg mb-6" alt="北海道の風景">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">
+                            <ruby>北海道<rt>ほっかいどう</rt></ruby>について
+                            <ruby>学<rt>まな</rt></ruby>ぼう！
+                        </h2>
+                        <p class="text-gray-600 mb-6">
+                            <ruby>地理<rt>ちり</rt></ruby>、<ruby>文化<rt>ぶんか</rt></ruby>、<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>についての
+                            <ruby>全<rt>ぜん</rt></ruby>20<ruby>問<rt>もん</rt></ruby>のクイズです。
+                        </p>
+                        <div class="bg-blue-50 rounded-lg p-4 mb-6">
+                            <h3 class="text-lg font-semibold text-blue-800 mb-2">
+                                クイズの<ruby>内容<rt>ないよう</rt></ruby>
+                            </h3>
+                            <ul class="text-left text-gray-700 space-y-2">
+                                <li>📍 <ruby>地理<rt>ちり</rt></ruby>・<ruby>観光地<rt>かんこうち</rt></ruby>（10<ruby>問<rt>もん</rt></ruby>）</li>
+                                <li>🍜 <ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>・<ruby>文化<rt>ぶんか</rt></ruby>（8<ruby>問<rt>もん</rt></ruby>）</li>
+                                <li>💭 <ruby>会話<rt>かいわ</rt></ruby>・<ruby>意見<rt>いけん</rt></ruby>（2<ruby>問<rt>もん</rt></ruby>）</li>
+                            </ul>
+                        </div>
+                        <button id="startButton" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition duration-300 transform hover:scale-105">
+                            クイズを<ruby>始<rt>はじ</rt></ruby>める
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- クイズ画面 -->
+            <div id="quizScreen" class="hidden">
+                <div class="max-w-4xl mx-auto">
+                    <!-- プログレスバー -->
+                    <div class="bg-white rounded-lg shadow-lg p-4 mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm font-medium text-gray-700">
+                                <ruby>問題<rt>もんだい</rt></ruby> <span id="currentQuestion">1</span> / 20
+                            </span>
+                            <span class="text-sm font-medium text-gray-700">
+                                <ruby>正解<rt>せいかい</rt></ruby>: <span id="scoreDisplay">0</span>
+                            </span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div id="progressBar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 5%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 質問カード -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <img id="questionImage" class="w-full h-48 object-cover rounded-lg mb-4 hidden" alt="クイズ関連画像">
+                        <h3 id="questionText" class="text-xl font-semibold text-gray-800 mb-6"></h3>
+                        <div id="answerOptions" class="space-y-3">
+                            <!-- 選択肢がここに動的に追加されます -->
+                        </div>
+                    </div>
+
+                    <!-- 解説エリア -->
+                    <div id="explanationArea" class="bg-green-50 border border-green-200 rounded-lg p-6 mb-6 hidden">
+                        <h4 class="text-lg font-semibold text-green-800 mb-2">
+                            <ruby>解説<rt>かいせつ</rt></ruby>
+                        </h4>
+                        <p id="explanationText" class="text-gray-700"></p>
+                    </div>
+
+                    <!-- 次の問題ボタン -->
+                    <div class="text-center">
+                        <button id="nextButton" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 hidden">
+                            <ruby>次<rt>つぎ</rt></ruby>の<ruby>問題<rt>もんだい</rt></ruby>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 結果画面 -->
+            <div id="resultScreen" class="hidden text-center">
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-white rounded-lg shadow-lg p-8">
+                        <h2 class="text-3xl font-bold text-gray-800 mb-6">
+                            クイズ<ruby>完了<rt>かんりょう</rt></ruby>！
+                        </h2>
+                        <div class="text-6xl mb-4" id="resultEmoji">🎉</div>
+                        <p class="text-2xl font-semibold text-blue-600 mb-4">
+                            <ruby>正解<rt>せいかい</rt></ruby>: <span id="finalScore">0</span> / 20
+                        </p>
+                        <div id="resultMessage" class="text-lg text-gray-700 mb-6"></div>
+                        <button id="restartButton" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">
+                            もう<ruby>一度<rt>いちど</rt></ruby>チャレンジ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // インラインクイズデータ
+        const quizData = [
+            {
+                id: 1,
+                category: "geography",
+                question: "<ruby>北海道<rt>ほっかいどう</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>は<ruby>日本<rt>にほん</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>のおよそ<ruby>何<rt>なん</rt></ruby>％でしょうか？",
+                options: ["5％", "10％", "15％", "20％"],
+                correctAnswer: 1,
+                explanation: "<ruby>北海道<rt>ほっかいどう</rt></ruby>は<ruby>日本<rt>にほん</rt></ruby>の<ruby>面積<rt>めんせき</rt></ruby>の<ruby>約<rt>やく</rt></ruby>1/5で、<ruby>一番<rt>いちばん</rt></ruby><ruby>広<rt>ひろ</rt></ruby>い<ruby>都道府県<rt>とどうふけん</rt></ruby>です。",
+                image: "https://picsum.photos/800/300"
+            },
+            {
+                id: 2,
+                category: "geography",
+                question: "<ruby>北海道<rt>ほっかいどう</rt></ruby>の<ruby>最北端<rt>さいほくたん</rt></ruby>の<ruby>町<rt>まち</rt></ruby>はどこですか？",
+                options: ["<ruby>札幌<rt>さっぽろ</rt></ruby>", "<ruby>稚内<rt>わっかない</rt></ruby>", "<ruby>函館<rt>はこだて</rt></ruby>", "<ruby>旭川<rt>あさひかわ</rt></ruby>"],
+                correctAnswer: 1,
+                explanation: "<ruby>稚内市<rt>わっかないし</rt></ruby>は<ruby>日本<rt>にほん</rt></ruby>の<ruby>最北端<rt>さいほくたん</rt></ruby>に<ruby>位置<rt>いち</rt></ruby>しています。",
+                image: "https://picsum.photos/800/300?random=5"1551632436-cbf8dd35adfa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" // 稚内・宗谷岬
+            },
+            {
+                id: 3,
+                category: "geography",
+                question: "<ruby>札幌<rt>さっぽろ</rt></ruby>はどのような<ruby>都市<rt>とし</rt></ruby>で<ruby>有名<rt>ゆうめい</rt></ruby>ですか？",
+                options: ["<ruby>祭<rt>まつ</rt></ruby>りとビール", "お<ruby>寺<rt>てら</rt></ruby>", "<ruby>江戸城<rt>えどじょう</rt></ruby>", "<ruby>温泉<rt>おんせん</rt></ruby>"],
+                correctAnswer: 0,
+                explanation: "<ruby>札幌<rt>さっぽろ</rt></ruby>は<ruby>雪<rt>ゆき</rt></ruby>まつりやサッポロビールで<ruby>有名<rt>ゆうめい</rt></ruby>です。",
+                image: "https://picsum.photos/800/300?random=3" // 札幌雪まつり
+            },
+            {
+                id: 4,
+                category: "geography",
+                question: "ルスツはどの<ruby>市町村<rt>しちょうそん</rt></ruby>にありますか？",
+                options: ["<ruby>札幌<rt>さっぽろ</rt></ruby>", "<ruby>留寿都村<rt>るすつむら</rt></ruby>", "<ruby>小樽<rt>おたる</rt></ruby>", "<ruby>函館<rt>はこだて</rt></ruby>"],
+                correctAnswer: 1,
+                explanation: "ルスツリゾートは<ruby>留寿都村<rt>るすつむら</rt></ruby>にあります。",
+                image: "https://picsum.photos/800/300?random=5"1551524164-6cf17ac27aa4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 5,
+                category: "geography",
+                question: "ルスツリゾートの<ruby>特徴<rt>とくちょう</rt></ruby>はどれですか？",
+                options: ["<ruby>海<rt>うみ</rt></ruby>が<ruby>近<rt>ちか</rt></ruby>い", "スキー<ruby>場<rt>じょう</rt></ruby>と<ruby>遊園地<rt>ゆうえんち</rt></ruby>がある", "<ruby>砂漠<rt>さばく</rt></ruby>がある", "<ruby>森<rt>もり</rt></ruby>しかない"],
+                correctAnswer: 1,
+                explanation: "ルスツリゾートは<ruby>冬<rt>ふゆ</rt></ruby>はスキー、<ruby>夏<rt>なつ</rt></ruby>は<ruby>遊園地<rt>ゆうえんち</rt></ruby>で<ruby>有名<rt>ゆうめい</rt></ruby>です。",
+                image: "https://picsum.photos/800/300?random=5"1551524164-6cf17ac27aa4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 6,
+                category: "geography",
+                question: "<ruby>北海道<rt>ほっかいどう</rt></ruby>の<ruby>主要<rt>しゅよう</rt></ruby>な<ruby>山脈<rt>さんみゃく</rt></ruby>はどれですか？",
+                options: ["<ruby>阿蘇山<rt>あそさん</rt></ruby>", "<ruby>大雪山<rt>だいせつざん</rt></ruby>", "<ruby>富士山<rt>ふじさん</rt></ruby>", "<ruby>八<rt>や</rt></ruby>ヶ<ruby>岳<rt>がたけ</rt></ruby>"],
+                correctAnswer: 1,
+                explanation: "<ruby>大雪山系<rt>だいせつざんけい</rt></ruby>は<ruby>北海道<rt>ほっかいどう</rt></ruby>の<ruby>中央部<rt>ちゅうおうぶ</rt></ruby>に<ruby>広<rt>ひろ</rt></ruby>がる<ruby>山脈<rt>さんみゃく</rt></ruby>です。",
+                image: "https://picsum.photos/800/300?random=5"1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 7,
+                category: "geography",
+                question: "<ruby>北海道<rt>ほっかいどう</rt></ruby>の<ruby>気候<rt>きこう</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいのはどれですか？",
+                options: ["<ruby>冬<rt>ふゆ</rt></ruby>は<ruby>温暖<rt>おんだん</rt></ruby>", "<ruby>冬<rt>ふゆ</rt></ruby>は<ruby>非常<rt>ひじょう</rt></ruby>に<ruby>寒<rt>さむ</rt></ruby>い", "<ruby>夏<rt>なつ</rt></ruby>は<ruby>涼<rt>すず</rt></ruby>しいけど<ruby>冬<rt>ふゆ</rt></ruby>は<ruby>暖<rt>あたた</rt></ruby>かい", "<ruby>四季<rt>しき</rt></ruby>がほとんどない"],
+                correctAnswer: 1,
+                explanation: "<ruby>北海道<rt>ほっかいどう</rt></ruby>は<ruby>冬<rt>ふゆ</rt></ruby>が<ruby>長<rt>なが</rt></ruby>く、<ruby>雪<rt>ゆき</rt></ruby>が<ruby>多<rt>おお</rt></ruby>いことで<ruby>有名<rt>ゆうめい</rt></ruby>です。",
+                image: "https://picsum.photos/800/300"
+            },
+            {
+                id: 8,
+                category: "geography",
+                question: "<ruby>北海道<rt>ほっかいどう</rt></ruby>で<ruby>有名<rt>ゆうめい</rt></ruby>な<ruby>温泉地<rt>おんせんち</rt></ruby>はどこですか？",
+                options: ["<ruby>登別<rt>のぼりべつ</rt></ruby>", "<ruby>熱海<rt>あたみ</rt></ruby>", "<ruby>草津<rt>くさつ</rt></ruby>", "<ruby>箱根<rt>はこね</rt></ruby>"],
+                correctAnswer: 0,
+                explanation: "<ruby>登別温泉<rt>のぼりべつおんせん</rt></ruby>は<ruby>北海道<rt>ほっかいどう</rt></ruby>を<ruby>代表<rt>だいひょう</rt></ruby>する<ruby>温泉地<rt>おんせんち</rt></ruby>です。",
+                image: "https://picsum.photos/800/300?random=5"1580559506884-64be81d502c8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 9,
+                category: "geography",
+                question: "<ruby>北海道<rt>ほっかいどう</rt></ruby>の<ruby>海産物<rt>かいさんぶつ</rt></ruby>として<ruby>有名<rt>ゆうめい</rt></ruby>でないものは？",
+                options: ["カニ", "ホタテ", "ウニ", "マグロ"],
+                correctAnswer: 3,
+                explanation: "マグロは<ruby>主<rt>おも</rt></ruby>に<ruby>本州<rt>ほんしゅう</rt></ruby><ruby>周辺<rt>しゅうへん</rt></ruby>で<ruby>獲<rt>と</rt></ruby>れます。",
+                image: "https://picsum.photos/800/300?random=5"1559181567-c3190ca9959b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 10,
+                category: "geography",
+                question: "<ruby>北海道<rt>ほっかいどう</rt></ruby>の<ruby>観光地<rt>かんこうち</rt></ruby>「<ruby>小樽<rt>おたる</rt></ruby>」の<ruby>特徴<rt>とくちょう</rt></ruby>はどれですか？",
+                options: ["<ruby>運河<rt>うんが</rt></ruby>とガラス<ruby>細工<rt>ざいく</rt></ruby>", "<ruby>世界遺産<rt>せかいいさん</rt></ruby>", "<ruby>熱帯植物園<rt>ねったいしょくぶつえん</rt></ruby>", "<ruby>巨大<rt>きょだい</rt></ruby>な<ruby>砂丘<rt>さきゅう</rt></ruby>"],
+                correctAnswer: 0,
+                explanation: "<ruby>小樽<rt>おたる</rt></ruby>は<ruby>運河<rt>うんが</rt></ruby><ruby>沿<rt>ぞ</rt></ruby>いの<ruby>街並<rt>まちな</rt></ruby>みとガラス<ruby>細工<rt>ざいく</rt></ruby>が<ruby>有名<rt>ゆうめい</rt></ruby>です。",
+                image: "https://picsum.photos/800/300?random=5"1513475382585-d06e58bcb0e0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 11,
+                category: "culture",
+                question: "<ruby>北海道<rt>ほっかいどう</rt></ruby>の<ruby>郷土料理<rt>きょうどりょうり</rt></ruby>「ジンギスカン」とは<ruby>何<rt>なん</rt></ruby>ですか？",
+                options: ["<ruby>豚肉<rt>ぶたにく</rt></ruby>の<ruby>煮物<rt>にもの</rt></ruby>", "<ruby>羊肉<rt>ようにく</rt></ruby>の<ruby>焼肉<rt>やきにく</rt></ruby>", "<ruby>魚<rt>さかな</rt></ruby>の<ruby>天<rt>てん</rt></ruby>ぷら", "<ruby>野菜<rt>やさい</rt></ruby>の<ruby>鍋<rt>なべ</rt></ruby>"],
+                correctAnswer: 1,
+                explanation: "ジンギスカンは<ruby>北海道<rt>ほっかいどう</rt></ruby>の<ruby>羊肉料理<rt>ようにくりょうり</rt></ruby>で、<ruby>焼<rt>や</rt></ruby>いて<ruby>食<rt>た</rt></ruby>べます。",
+                image: "https://picsum.photos/800/300?random=5"1504674900247-0877df9cc836?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 12,
+                category: "culture",
+                question: "<ruby>北海道<rt>ほっかいどう</rt></ruby>で<ruby>有名<rt>ゆうめい</rt></ruby>なラーメンの<ruby>種類<rt>しゅるい</rt></ruby>はどれですか？",
+                options: ["<ruby>札幌<rt>さっぽろ</rt></ruby>ラーメン", "<ruby>博多<rt>はかた</rt></ruby>ラーメン", "<ruby>喜多方<rt>きたかた</rt></ruby>ラーメン", "<ruby>横浜<rt>よこはま</rt></ruby>ラーメン"],
+                correctAnswer: 0,
+                explanation: "<ruby>札幌<rt>さっぽろ</rt></ruby>ラーメンは<ruby>味噌味<rt>みそあじ</rt></ruby>が<ruby>特徴<rt>とくちょう</rt></ruby>です。",
+                image: "https://picsum.photos/800/300?random=5"1569718212165-3a8278d5f624?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 13,
+                category: "culture",
+                question: "<ruby>北海道<rt>ほっかいどう</rt></ruby>の<ruby>伝統工芸<rt>でんとうこうげい</rt></ruby>として<ruby>有名<rt>ゆうめい</rt></ruby>なものは？",
+                options: ["アイヌ<ruby>刺繍<rt>ししゅう</rt></ruby>", "<ruby>京友禅<rt>きょうゆうぜん</rt></ruby>", "<ruby>江戸切子<rt>えどきりこ</rt></ruby>", "<ruby>南部鉄器<rt>なんぶてっき</rt></ruby>"],
+                correctAnswer: 0,
+                explanation: "アイヌ<ruby>文化<rt>ぶんか</rt></ruby>の<ruby>刺繍<rt>ししゅう</rt></ruby>や<ruby>彫刻<rt>ちょうこく</rt></ruby>は<ruby>北海道<rt>ほっかいどう</rt></ruby>の<ruby>伝統工芸<rt>でんとうこうげい</rt></ruby>です。",
+                image: "https://picsum.photos/800/300?random=5"1544427920-c49ccfb85579?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 14,
+                category: "culture",
+                question: "<ruby>北海道<rt>ほっかいどう</rt></ruby>で<ruby>有名<rt>ゆうめい</rt></ruby>な<ruby>祭<rt>まつ</rt></ruby>りはどれですか？",
+                options: ["<ruby>札幌雪<rt>さっぽろゆき</rt></ruby>まつり", "ねぶた<ruby>祭<rt>まつり</rt></ruby>", "<ruby>阿波踊<rt>あわおど</rt></ruby>り", "<ruby>七夕祭<rt>たなばたまつ</rt></ruby>り"],
+                correctAnswer: 0,
+                explanation: "<ruby>札幌雪<rt>さっぽろゆき</rt></ruby>まつりは<ruby>冬<rt>ふゆ</rt></ruby>に<ruby>雪像<rt>ゆきぞう</rt></ruby>で<ruby>有名<rt>ゆうめい</rt></ruby>です。",
+                image: "https://picsum.photos/800/300?random=3"
+            },
+            {
+                id: 15,
+                category: "culture",
+                question: "<ruby>北海道<rt>ほっかいどう</rt></ruby>の<ruby>特産品<rt>とくさんひん</rt></ruby>「メロン」は<ruby>主<rt>おも</rt></ruby>にどの<ruby>地域<rt>ちいき</rt></ruby>で<ruby>作<rt>つく</rt></ruby>られる？",
+                options: ["<ruby>夕張<rt>ゆうばり</rt></ruby>", "<ruby>函館<rt>はこだて</rt></ruby>", "<ruby>札幌<rt>さっぽろ</rt></ruby>", "<ruby>小樽<rt>おたる</rt></ruby>"],
+                correctAnswer: 0,
+                explanation: "<ruby>夕張<rt>ゆうばり</rt></ruby>メロンは<ruby>北海道<rt>ほっかいどう</rt></ruby>の<ruby>代表的<rt>だいひょうてき</rt></ruby>な<ruby>特産品<rt>とくさんひん</rt></ruby>です。",
+                image: "https://picsum.photos/800/300?random=5"1571771019784-3ff35f4f4277?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 16,
+                category: "culture",
+                question: "ルスツリゾートはどの<ruby>季節<rt>きせつ</rt></ruby>が<ruby>最<rt>もっと</rt></ruby>も<ruby>人気<rt>にんき</rt></ruby>ですか？",
+                options: ["<ruby>春<rt>はる</rt></ruby>", "<ruby>夏<rt>なつ</rt></ruby>", "<ruby>冬<rt>ふゆ</rt></ruby>", "<ruby>秋<rt>あき</rt></ruby>"],
+                correctAnswer: 2,
+                explanation: "<ruby>冬<rt>ふゆ</rt></ruby>はスキーシーズンで<ruby>特<rt>とく</rt></ruby>に<ruby>人気<rt>にんき</rt></ruby>があります。",
+                image: "https://picsum.photos/800/300?random=5"1551524164-6cf17ac27aa4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 17,
+                category: "true_false",
+                question: "<ruby>北海道<rt>ほっかいどう</rt></ruby>は<ruby>日本<rt>にほん</rt></ruby>で<ruby>最<rt>もっと</rt></ruby>も<ruby>人口<rt>じんこう</rt></ruby>が<ruby>多<rt>おお</rt></ruby>い<ruby>都道府県<rt>とどうふけん</rt></ruby>である。",
+                options: ["○", "×"],
+                correctAnswer: 1,
+                explanation: "<ruby>北海道<rt>ほっかいどう</rt></ruby>は<ruby>面積<rt>めんせき</rt></ruby>は<ruby>広<rt>ひろ</rt></ruby>いですが、<ruby>人口<rt>じんこう</rt></ruby>は<ruby>東京<rt>とうきょう</rt></ruby>や<ruby>大阪<rt>おおさか</rt></ruby>より<ruby>少<rt>すく</rt></ruby>ないです。",
+                image: "https://picsum.photos/800/300"
+            },
+            {
+                id: 18,
+                category: "true_false",
+                question: "<ruby>北海道<rt>ほっかいどう</rt></ruby>にはアイヌ<ruby>文化<rt>ぶんか</rt></ruby>がある。",
+                options: ["○", "×"],
+                correctAnswer: 0,
+                explanation: "アイヌは<ruby>北海道<rt>ほっかいどう</rt></ruby>に<ruby>古<rt>ふる</rt></ruby>くから<ruby>住<rt>す</rt></ruby>む<ruby>先住民族<rt>せんじゅうみんぞく</rt></ruby>です。",
+                image: "https://picsum.photos/800/300?random=5"1544427920-c49ccfb85579?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 19,
+                category: "discussion",
+                question: "「<ruby>北海道<rt>ほっかいどう</rt></ruby>で<ruby>一番<rt>いちばん</rt></ruby><ruby>行<rt>い</rt></ruby>きたい<ruby>場所<rt>ばしょ</rt></ruby>はどこですか？」",
+                options: [
+                    "<ruby>札幌<rt>さっぽろ</rt></ruby>（<ruby>雪<rt>ゆき</rt></ruby>まつり・グルメ）",
+                    "<ruby>小樽<rt>おたる</rt></ruby>（<ruby>運河<rt>うんが</rt></ruby>・ガラス<ruby>細工<rt>ざいく</rt></ruby>）",
+                    "<ruby>函館<rt>はこだて</rt></ruby>（<ruby>夜景<rt>やけい</rt></ruby>・<ruby>海鮮<rt>かいせん</rt></ruby>）",
+                    "ルスツリゾート（スキー・<ruby>遊園地<rt>ゆうえんち</rt></ruby>）"
+                ],
+                correctAnswer: -1,
+                explanation: "どの<ruby>場所<rt>ばしょ</rt></ruby>もそれぞれ<ruby>魅力<rt>みりょく</rt></ruby>があります。あなたの<ruby>理由<rt>りゆう</rt></ruby>を<ruby>話<rt>はな</rt></ruby>してください。",
+                image: "https://picsum.photos/800/300?random=5"1490761668535-35497054764d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 20,
+                category: "discussion",
+                question: "「<ruby>北海道<rt>ほっかいどう</rt></ruby>の<ruby>冬<rt>ふゆ</rt></ruby>と<ruby>夏<rt>なつ</rt></ruby>、どちらの<ruby>季節<rt>きせつ</rt></ruby>に<ruby>旅行<rt>りょこう</rt></ruby>したいですか？」",
+                options: [
+                    "<ruby>冬<rt>ふゆ</rt></ruby>（<ruby>雪<rt>ゆき</rt></ruby>まつり・スキー・<ruby>温泉<rt>おんせん</rt></ruby>）",
+                    "<ruby>夏<rt>なつ</rt></ruby>（<ruby>涼<rt>すず</rt></ruby>しい<ruby>気候<rt>きこう</rt></ruby>・<ruby>花畑<rt>はなばたけ</rt></ruby>・<ruby>海鮮<rt>かいせん</rt></ruby>）",
+                    "どちらも<ruby>行<rt>い</rt></ruby>ってみたい",
+                    "わからない"
+                ],
+                correctAnswer: -1,
+                explanation: "<ruby>冬<rt>ふゆ</rt></ruby>と<ruby>夏<rt>なつ</rt></ruby>、それぞれ<ruby>違<rt>ちが</rt></ruby>う<ruby>楽<rt>たの</rt></ruby>しみがあります。<ruby>理由<rt>りゆう</rt></ruby>も<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>話<rt>はな</rt></ruby>してください。",
+                image: "https://picsum.photos/800/300"
+            }
+        ];
+
+        // 外部画像URLを使用
+
+        // 北海道クイズのメイン機能
+        class HokkaidoQuiz {
+            constructor() {
+                this.currentQuestionIndex = 0;
+                this.score = 0;
+                this.userAnswers = [];
+                this.shuffledQuestions = [];
+                this.isAnswerSelected = false;
+                
+                this.initializeElements();
+                this.setupEventListeners();
+                this.loadHokkaidoImage();
+            }
+
+            initializeElements() {
+                this.startScreen = document.getElementById('startScreen');
+                this.quizScreen = document.getElementById('quizScreen');
+                this.resultScreen = document.getElementById('resultScreen');
+                
+                this.startButton = document.getElementById('startButton');
+                this.nextButton = document.getElementById('nextButton');
+                this.restartButton = document.getElementById('restartButton');
+                
+                this.currentQuestionElement = document.getElementById('currentQuestion');
+                this.progressBar = document.getElementById('progressBar');
+                this.scoreDisplay = document.getElementById('scoreDisplay');
+                
+                this.questionText = document.getElementById('questionText');
+                this.questionImage = document.getElementById('questionImage');
+                this.answerOptions = document.getElementById('answerOptions');
+                this.explanationArea = document.getElementById('explanationArea');
+                this.explanationText = document.getElementById('explanationText');
+                
+                this.finalScore = document.getElementById('finalScore');
+                this.resultMessage = document.getElementById('resultMessage');
+                this.resultEmoji = document.getElementById('resultEmoji');
+                
+                this.hokkaidoImageElement = document.getElementById('hokkaidoImage');
+            }
+
+            setupEventListeners() {
+                this.startButton.addEventListener('click', () => this.startQuiz());
+                this.nextButton.addEventListener('click', () => this.nextQuestion());
+                this.restartButton.addEventListener('click', () => this.restartQuiz());
+            }
+
+            loadHokkaidoImage() {
+                // より確実な画像ソースを複数用意
+                const fallbackImages = [
+                    "https://picsum.photos/800/400?random=1",
+                    "https://via.placeholder.com/800x400/4A90E2/FFFFFF?text=北海道クイズ",
+                    "https://dummyimage.com/800x400/4A90E2/FFFFFF&text=北海道クイズ"
+                ];
+                
+                let currentImageIndex = 0;
+                
+                const tryNextImage = () => {
+                    if (currentImageIndex < fallbackImages.length) {
+                        this.hokkaidoImageElement.src = fallbackImages[currentImageIndex];
+                        currentImageIndex++;
+                    } else {
+                        this.hokkaidoImageElement.style.display = 'none';
+                    }
+                };
+                
+                this.hokkaidoImageElement.onerror = tryNextImage;
+                tryNextImage(); // 最初の画像を試す
+            }
+
+            startQuiz() {
+                this.currentQuestionIndex = 0;
+                this.score = 0;
+                this.userAnswers = [];
+                this.shuffledQuestions = [...quizData];
+                
+                this.showScreen('quiz');
+                this.loadQuestion();
+            }
+
+            showScreen(screenName) {
+                this.startScreen.classList.add('hidden');
+                this.quizScreen.classList.add('hidden');
+                this.resultScreen.classList.add('hidden');
+                
+                switch(screenName) {
+                    case 'start':
+                        this.startScreen.classList.remove('hidden');
+                        break;
+                    case 'quiz':
+                        this.quizScreen.classList.remove('hidden');
+                        break;
+                    case 'result':
+                        this.resultScreen.classList.remove('hidden');
+                        break;
+                }
+            }
+
+            loadQuestion() {
+                const question = this.shuffledQuestions[this.currentQuestionIndex];
+                this.isAnswerSelected = false;
+                
+                this.updateProgress();
+                this.questionText.innerHTML = question.question;
+                
+                if (question.image) {
+                    // フォールバック画像システム
+                    const fallbackImages = [
+                        question.image,
+                        `https://picsum.photos/800/300?random=${question.id}`,
+                        `https://via.placeholder.com/800x300/4A90E2/FFFFFF?text=問題${question.id}`,
+                        `https://dummyimage.com/800x300/4A90E2/FFFFFF&text=問題+${question.id}`
+                    ];
+                    
+                    let imageIndex = 0;
+                    
+                    const tryImage = () => {
+                        if (imageIndex < fallbackImages.length) {
+                            this.questionImage.src = fallbackImages[imageIndex];
+                            imageIndex++;
+                        } else {
+                            this.questionImage.style.display = 'none';
+                        }
+                    };
+                    
+                    this.questionImage.alt = "北海道関連画像";
+                    this.questionImage.className = "w-full h-48 object-cover rounded-lg mb-4 question-image";
+                    this.questionImage.style.display = 'block';
+                    this.questionImage.onerror = tryImage;
+                    tryImage(); // 最初の画像を試す
+                } else {
+                    this.questionImage.style.display = 'none';
+                }
+                
+                this.displayAnswerOptions(question);
+                this.explanationArea.classList.add('hidden');
+                this.nextButton.classList.add('hidden');
+                this.quizScreen.classList.add('fade-in');
+            }
+
+            displayAnswerOptions(question) {
+                this.answerOptions.innerHTML = '';
+                
+                question.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.className = 'answer-option';
+                    button.innerHTML = option;
+                    button.setAttribute('data-index', index);
+                    
+                    button.addEventListener('click', () => this.selectAnswer(index, question));
+                    
+                    this.answerOptions.appendChild(button);
+                });
+            }
+
+            selectAnswer(selectedIndex, question) {
+                if (this.isAnswerSelected) return;
+                
+                this.isAnswerSelected = true;
+                
+                this.userAnswers.push({
+                    questionId: question.id,
+                    selectedAnswer: selectedIndex,
+                    correctAnswer: question.correctAnswer,
+                    isCorrect: question.correctAnswer === -1 || selectedIndex === question.correctAnswer
+                });
+                
+                const options = this.answerOptions.querySelectorAll('.answer-option');
+                
+                options.forEach((option, index) => {
+                    option.classList.add('disabled');
+                    
+                    if (question.correctAnswer === -1) {
+                        if (index === selectedIndex) {
+                            option.classList.add('selected');
+                        }
+                    } else {
+                        if (index === selectedIndex) {
+                            option.classList.add('selected');
+                            if (index === question.correctAnswer) {
+                                option.classList.add('correct');
+                                this.score++;
+                                this.updateScore();
+                            } else {
+                                option.classList.add('incorrect');
+                            }
+                        }
+                        if (index === question.correctAnswer && index !== selectedIndex) {
+                            option.classList.add('correct');
+                        }
+                    }
+                });
+                
+                this.showExplanation(question);
+                
+                setTimeout(() => {
+                    this.nextButton.classList.remove('hidden');
+                }, 1000);
+            }
+
+            showExplanation(question) {
+                this.explanationText.innerHTML = question.explanation;
+                this.explanationArea.classList.remove('hidden');
+                this.explanationArea.classList.add('fade-in');
+            }
+
+            updateProgress() {
+                const progress = ((this.currentQuestionIndex + 1) / this.shuffledQuestions.length) * 100;
+                this.progressBar.style.width = progress + '%';
+                this.currentQuestionElement.textContent = this.currentQuestionIndex + 1;
+            }
+
+            updateScore() {
+                this.scoreDisplay.textContent = this.score;
+                this.scoreDisplay.classList.add('score-animation');
+                setTimeout(() => {
+                    this.scoreDisplay.classList.remove('score-animation');
+                }, 500);
+            }
+
+            nextQuestion() {
+                this.currentQuestionIndex++;
+                
+                if (this.currentQuestionIndex >= this.shuffledQuestions.length) {
+                    this.showResults();
+                } else {
+                    this.loadQuestion();
+                }
+            }
+
+            showResults() {
+                this.showScreen('result');
+                
+                this.finalScore.textContent = this.score;
+                
+                const percentage = (this.score / this.shuffledQuestions.length) * 100;
+                let message = '';
+                let emoji = '';
+                
+                if (percentage >= 90) {
+                    emoji = '🎉';
+                    message = '<ruby>素晴<rt>すば</rt></ruby>らしい！<ruby>北海道<rt>ほっかいどう</rt></ruby>マスターですね！';
+                } else if (percentage >= 70) {
+                    emoji = '😊';
+                    message = 'とても<ruby>良<rt>よ</rt></ruby>くできました！<ruby>北海道<rt>ほっかいどう</rt></ruby>についてよく<ruby>知<rt>し</rt></ruby>っていますね。';
+                } else if (percentage >= 50) {
+                    emoji = '👍';
+                    message = '<ruby>頑張<rt>がんば</rt></ruby>りました！もう<ruby>少<rt>すこ</rt></ruby>し<ruby>勉強<rt>べんきょう</rt></ruby>すると<ruby>完璧<rt>かんぺき</rt></ruby>ですね。';
+                } else {
+                    emoji = '📚';
+                    message = '<ruby>北海道<rt>ほっかいどう</rt></ruby>について<ruby>学<rt>まな</rt></ruby>ぶ<ruby>良<rt>よ</rt></ruby>い<ruby>機会<rt>きかい</rt></ruby>でした。もう<ruby>一度<rt>いちど</rt></ruby>チャレンジしてみましょう！';
+                }
+                
+                this.resultEmoji.textContent = emoji;
+                this.resultMessage.innerHTML = message;
+                
+                this.resultScreen.classList.add('fade-in');
+            }
+
+            restartQuiz() {
+                this.showScreen('start');
+                this.loadHokkaidoImage();
+            }
+        }
+
+        // ページ読み込み完了時にクイズを初期化
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                new HokkaidoQuiz();
+            } catch (error) {
+                console.error('クイズの初期化に失敗しました:', error);
+            }
+        });
+
+        console.log('🎌 北海道クイズが準備完了しました！頑張ってください！');
+    </script>
+</body>
+</html>
